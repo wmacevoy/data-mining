@@ -15,6 +15,20 @@ states.
 **If you keep a copy** of AGENTS.md or the templates, read *For copies* in each release newer than
 yours.
 
+## v1.4 — unreleased
+
+**For copies:** the CONTRIBUTING template has a *Training setting* line, and `dm.py` a row that reads it.
+
+### Tools
+
+- `dm --doctor` adds a *training setting* row (DM1/A8, DM1/A10): on a consumer Claude login it reads the
+  account's "Help improve our AI models" setting, the value `/privacy-settings` shows, with when it last
+  changed, and fails when the setting is on, never chosen, or unknown while CONTRIBUTING's *Training setting*
+  says off. Unknown is never read as off. It reads an undocumented endpoint
+  ([issue 2](https://github.com/wmacevoy/data-mining/issues/2)), sends the login token only to
+  `api.anthropic.com` and prints nothing of it, and makes no call with `--offline`, with an API key, or on a
+  commercial plan. `dm --training` prints that row alone, and this repository's start-up hook runs it.
+
 ## v1.3 — 2026-11-05
 
 [Full diff from v1.2.1](https://github.com/wmacevoy/data-mining/compare/v1.2.1...v1.3) · 101 principles

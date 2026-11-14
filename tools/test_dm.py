@@ -5,6 +5,7 @@ library only; no network, no wall clock, no shared state: every fixture is a fre
 temporary directory. SE1's own rows are se.py's to test; here they are only seen to run when se.py is
 found (SE_GUIDE, .se1/, or ../software-engineering/)."""
 import contextlib
+import datetime
 import importlib.util
 import io
 import json
@@ -718,6 +719,86 @@ class TestOneQuestionPerCheck(Fixture):
     def test_the_guide_says_so(self):
         self.assertIn("--repo", (GUIDE / "AGENTS.md").read_text(encoding="utf8"))
         self.assertIn("--repo", (GUIDE / "templates" / "CONTRIBUTING.md").read_text(encoding="utf8"))
+
+
+class TestTrainingSetting(unittest.TestCase):
+    """REQ1/DOC-1, for DM1/A8 and A10: the training setting read from the account, and unknown is never off."""
+    TOKEN = "planted-token-not-a-secret"
+    NOW = datetime.datetime(2026, 11, 14, 12, 0, tzinfo=datetime.timezone.utc)
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.calls = []
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def row(self, answer=(200, {"grove_enabled": False, "grove_updated_at": "2026-11-01T15:12:47Z"}),
+            kind="consumer", required=None, online=True):
+        if required:
+            (Path(self.tmp.name) / "CONTRIBUTING.md").write_text(f"- **Training setting:** {required}\n", encoding="utf8")
+        account = lambda: (kind, "plan max", self.TOKEN if kind == "consumer" else None)
+        def fetch(token):
+            self.calls.append(token)
+            return answer
+        f = dm.check_training(self.tmp.name, online=online, account=account, fetch=fetch, now=self.NOW)
+        self.assertNotIn(self.TOKEN, " ".join(f))  # the token is sent, never printed
+        return f
+
+    def test_off_passes_with_its_since(self):
+        f = self.row()
+        self.assertEqual(f.state, dm.PASS)
+        self.assertIn("off since 2026-11-01", f.text)
+        self.assertIn("2026-11-14 12:00 UTC", f.text)
+
+    def test_on_warns_and_fails_when_the_repository_says_off(self):
+        on = (200, {"grove_enabled": True, "grove_updated_at": "2026-11-12T00:00:00Z"})
+        self.assertEqual(self.row(on).state, dm.WARN)
+        f = self.row(on, required="off")
+        self.assertEqual(f.state, dm.FAIL)
+        self.assertIn("on since 2026-11-12", f.text)
+
+    def test_never_chosen_is_not_off(self):
+        self.assertEqual(self.row((200, {"grove_enabled": None})).state, dm.WARN)
+        self.assertEqual(self.row((200, {"grove_enabled": None}), required="off").state, dm.FAIL)
+
+    def test_a_failed_or_odd_answer_is_unknown_never_off(self):
+        for answer in ((401, None), (None, None), (200, {}), (200, {"grove_enabled": "false"}), (200, ["x"])):
+            with self.subTest(answer=answer):
+                f = self.row(answer)
+                self.assertEqual(f.state, dm.WARN)
+                self.assertIn("unknown", f.text)
+        self.assertEqual(self.row((401, None), required="off").state, dm.FAIL)
+
+    def test_other_terms_set_it_aside_without_a_call(self):
+        self.assertEqual(self.row(kind="api-key").state, dm.NA)
+        self.assertEqual(self.row(kind="commercial").state, dm.NA)
+        self.assertEqual(self.calls, [])
+
+    def test_offline_makes_no_call(self):
+        self.assertEqual(self.row(online=False).state, dm.NONE)
+        self.assertEqual(self.calls, [])
+
+    def test_no_login_is_unknown(self):
+        self.assertEqual(self.row(kind="none").state, dm.WARN)
+        self.assertEqual(self.row(kind="none", required="off").state, dm.FAIL)
+
+    def test_the_account_is_read_from_the_login_file(self):
+        conf = Path(self.tmp.name)
+        env = {"CLAUDE_CONFIG_DIR": str(conf)}
+        self.assertEqual(dm.claude_account(env)[0], "none")
+        for plan, kind in (("max", "consumer"), ("pro", "consumer"), ("team", "commercial"), ("enterprise", "commercial")):
+            with self.subTest(plan=plan):
+                (conf / ".credentials.json").write_text(json.dumps(
+                    {"claudeAiOauth": {"accessToken": self.TOKEN, "subscriptionType": plan}}), encoding="utf8")
+                got = dm.claude_account(env)
+                self.assertEqual(got[0], kind)
+                self.assertEqual(got[2], self.TOKEN if kind == "consumer" else None)
+        self.assertEqual(dm.claude_account(dict(env, ANTHROPIC_API_KEY="x"))[0], "api-key")
+
+    def test_the_doctor_carries_the_row(self):
+        f = finding(dm.doctor(make_repo(self.tmp.name, GOOD, ()), online=False, se=None), "training setting")
+        self.assertEqual(f.state, dm.NONE)
 
 
 class TestWithSe(unittest.TestCase):

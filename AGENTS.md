@@ -11,7 +11,7 @@ overlap, the stricter rule wins. Each rule cites the principle behind it by vers
 The DM1 IDs are defined in the guide at https://github.com/wmacevoy/data-mining/tree/v1.3; its
 [principle index](https://github.com/wmacevoy/data-mining/blob/v1.3/README.md#principle-index) lists
 them all, and each has an anchor in its chapter (for example, `guide/03-feedback.md#f5`), and a grep for `DM1/F5.` lands on it. This copy is
-from **v1.3**; what changed since, by ID, is in the guide's
+from **v1.4**; what changed since, by ID, is in the guide's
 [CHANGELOG](https://github.com/wmacevoy/data-mining/blob/v1.3/CHANGELOG.md). The Markdown in that repository is the
 canonical text; the site at https://wmacevoy.github.io/data-mining/ renders the latest version for human readers.
 

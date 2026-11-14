@@ -39,6 +39,9 @@ Keep it short and true: a change that makes a line here untrue updates it in the
   ledger ([DM1/F5](https://github.com/wmacevoy/data-mining/blob/v1.3/guide/03-feedback.md#f5)).
 - **Data about people:** _what is collected, what may leave this machine, and what agents may see_
   ([DM1/A8](https://github.com/wmacevoy/data-mining/blob/v1.3/guide/10-agents.md#a8)).
+- **Training setting:** _off, or any_ — what a consumer Claude account's "Help improve our AI models"
+  must be while this data is in reach; `./dm --doctor` reads the account and fails a mismatch when it says off
+  ([DM1/A10](https://github.com/wmacevoy/data-mining/blob/v1.3/guide/10-agents.md#a10)).
 - **Clock:** _UTC inside; local time at the edges; a "day" is …_
   ([DM1/D5](https://github.com/wmacevoy/data-mining/blob/v1.3/guide/05-design.md#d5)).
 

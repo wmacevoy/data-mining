@@ -8,7 +8,8 @@
                 one-way doors, the plan, where the holdout lives and whether it is in reach, a
                 datasheet per source with every column's knowable-at, raw read-only, the one command
                 from raw to report, the ledger and who writes it, the model card and its bias audit,
-                the recorded environment, and citations of the question. Read-only.
+                the recorded environment, citations of the question, and, unless --offline, the
+                logged-in Claude account's training setting, read from the account (DM1/A8, A10). Read-only.
                 "none yet" is a true answer: a guide, or work on day one, has none of these.
                 "n/a" is a row the question sets aside, with a reason, for its kind of claim (DM1/R12).
                 One check reads one question's directory: in a repository of several, --repo <directory>, and the agreements
@@ -19,6 +20,7 @@ Every threshold and heuristic here is invented. It has met two real repositories
 """
 import argparse
 import csv
+import datetime
 import glob
 import importlib.util
 import io
@@ -698,6 +700,80 @@ def check_environment(repo):
                    "then each result must record its resolved environment some other way, and the model card says where")
 
 
+# ---------------------------------------------------------------- the hosted model's training setting
+
+# DM1/A8, A10: "which service sees it, under what terms". On a consumer Claude account the terms include the
+# "Help improve our AI models" setting, which /privacy-settings shows but a script cannot run. This reads the same
+# value the way that dialog does. The endpoint is undocumented (issue 2), so every failure reads as unknown, never off.
+# The provider keeping to the setting is a K4, chosen and not tested here (SE1/U4).
+SETTINGS_URL = "https://api.anthropic.com/api/oauth/account/settings"
+CONSUMER_PLANS = ("free", "pro", "max")
+
+
+def claude_account(env=None):
+    """What the training row needs to know about the login, without the token leaving this function's caller.
+    Returns (kind, detail, token): kind is api-key | none | commercial | consumer."""
+    env = os.environ if env is None else env
+    if env.get("ANTHROPIC_API_KEY"):
+        return "api-key", "ANTHROPIC_API_KEY is set", None
+    path = Path(env.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / ".credentials.json"
+    try:
+        oauth = json.loads(path.read_text(encoding="utf-8")).get("claudeAiOauth") or {}
+    except (OSError, ValueError):
+        return "none", f"no readable {path.name} (macOS keeps the login in the Keychain)", None
+    plan = str(oauth.get("subscriptionType") or "unknown")
+    if plan not in CONSUMER_PLANS:
+        return "commercial", f"plan {plan}", None
+    return "consumer", f"plan {plan}", oauth.get("accessToken")
+
+
+def fetch_settings(token, timeout=10):
+    """GET the account settings with the login token; returns (status, body or None). Raises nothing."""
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(SETTINGS_URL, headers={
+        "Authorization": "Bearer " + token, "anthropic-beta": "oauth-2025-04-20", "User-Agent": f"dm/{RELEASE}"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+    except Exception:  # offline, DNS, timeout, a body that is not JSON: all unknown
+        return None, None
+
+
+def check_training(repo, online=True, account=claude_account, fetch=fetch_settings, now=None):
+    name, ids = "training setting", "DM1/A8, DM1/A10"
+    look = "check it with /privacy-settings"
+    required = (field(read(Path(repo) / "CONTRIBUTING.md"), "Training setting") or "").strip().lower()
+    required = required.split()[0].strip("_.,;:") if required else ""
+    must_be_off = required == "off"
+    if not online:
+        return Finding(name, ids, NONE, "not read: offline", look)
+    kind, detail, token = account()
+    if kind == "api-key":
+        return Finding(name, ids, NA, f"{detail}: API terms, not the consumer setting", "")
+    if kind == "commercial":
+        return Finding(name, ids, NA, f"{detail}: commercial terms, not the consumer setting", "")
+    if kind == "none" or not token:
+        return Finding(name, ids, FAIL if must_be_off else WARN, f"unknown: {detail}", look)
+    status, body = fetch(token)
+    value = body.get("grove_enabled", "absent") if isinstance(body, dict) else "absent"
+    if status != 200 or value not in (True, False, None):
+        why = f"HTTP {status}" if status else "no answer"
+        return Finding(name, ids, FAIL if must_be_off else WARN, f"unknown: {why} from the account settings", look)
+    since = str(body.get("grove_updated_at") or "")[:10] or "a date not given"
+    when = (now or datetime.datetime.now(datetime.timezone.utc)).strftime("%Y-%m-%d %H:%M UTC")
+    read_at = f"read from the account {when}, {detail}"
+    if value is False:
+        return Finding(name, ids, PASS, f"off since {since}, {read_at}", "")
+    if value is None:
+        return Finding(name, ids, FAIL if must_be_off else WARN, f"never chosen, {read_at}", look)
+    state = FAIL if must_be_off else WARN
+    asked = "CONTRIBUTING.md's *Training setting* says off" if must_be_off else "data sent in a session may be trained on"
+    return Finding(name, ids, state, f"on since {since}, {read_at}: {asked}", "turn it off with /privacy-settings, or write the decision")
+
+
 def check_citations(repo, q, version, ids):
     name = "question citations"
     if not ids:
@@ -758,7 +834,7 @@ def doctor(repo, online=True, cache_dir=None, se=None, today=None):
     else:
         out.append(Finding("SE1 doctor", "SE1/U7", NONE, "se.py not found: SE1's rows did not run",
                            "copy se.py from the SE1 guide beside dm.py, or set SE_GUIDE to a checkout of it"))
-    return out + dm_rows(repo)
+    return out + dm_rows(repo) + [check_training(repo, online)]
 
 
 def python_kind():
@@ -771,7 +847,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="dm", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--doctor", action="store_true", help="check the data work here (the default)")
     ap.add_argument("--repo", default=".", help="the repository, or a directory in it that holds a question, to check (default: here)")
-    ap.add_argument("--offline", action="store_true", help="do not try the network for SE1's release check")
+    ap.add_argument("--offline", action="store_true", help="do not try the network: SE1's release check, the training setting")
+    ap.add_argument("--training", action="store_true", help="only the training-setting row, as a start-up hook prints it; always exits 0")
     ap.add_argument("--dm-only", action="store_true", help="only DM1's rows, even if se.py is at hand")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument("--version", action="store_true")
@@ -780,6 +857,11 @@ def main(argv=None):
     se, se_path = (None, None) if a.dm_only else find_se(repo)
     if a.version:
         print(f"dm {RELEASE} · se {se.RELEASE + ' at ' + str(se_path) if se else 'not found'} · {python_kind()}")
+        return 0
+    if a.training:
+        f = check_training(repo, online=not a.offline)
+        fix = f"  → {f.fix}" if f.fix and f.state != PASS else ""
+        print(f"dm --training · [{f.state}] the hosted model's training setting ({f.ids}): {f.text}{fix}")
         return 0
     findings = doctor(repo, online=not a.offline, se=se)
     if a.json:
