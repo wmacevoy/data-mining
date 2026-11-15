@@ -15,7 +15,9 @@ states.
 **If you keep a copy** of AGENTS.md or the templates, read *For copies* in each release newer than
 yours.
 
-## v1.4 — unreleased
+## v1.4 — 2026-11-15
+
+[Full diff from v1.3](https://github.com/wmacevoy/data-mining/compare/v1.3...v1.4) · 101 principles
 
 **For copies:** the CONTRIBUTING template has a *Training setting* line, and `dm.py` a row that reads it.
 ADOPT.md's step 2 adds `python3 dm.py --training` to the start-up hook.
