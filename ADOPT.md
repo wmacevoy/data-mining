@@ -53,6 +53,13 @@ catches.
    quote a line of each file without opening them, and look for `se --post`'s report
    ([SE1/A11](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/10-agents.md#a11)).
 
+   **The training setting.** If the data may reach a hosted model, fill in the CONTRIBUTING template's
+   *Training setting* line, and add `python3 dm.py --training` beside `python3 se.py --post` in the
+   `SessionStart` hook that `./se --hook --write` made in `.claude/settings.json`, so every session
+   starts with the setting read from the account ([DM1/A10](guide/10-agents.md#a10)). It prints one
+   line and never blocks a start. On macOS, whose login is in the Keychain, it says *unknown*, and
+   `/privacy-settings` is the check.
+
    **Several questions in one repository:** the agreements and CI belong to the repository, and the rest to the
    question. Vendor once at the root, give each question a directory with its own `CONTRIBUTING.md` and `docs/`, and
    run `./dm --doctor --repo <directory>` for each; the agreements are found upward as far as the root.

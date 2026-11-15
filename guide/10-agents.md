@@ -159,7 +159,11 @@ asks gets harder, not easier, and the answer has to be written down before the f
 - **Who decided,** on whose authority, and what the people in the data were told. If the answer is
   "nobody asked them," say so.
 - **Which service sees it,** under what terms, and what never goes anywhere else: connectors, search,
-  shared documents.
+  shared documents. A consumer account's terms include a setting for whether what is sent may be
+  trained on. Write what it must be, and have a check read it from the account at the start of every
+  session, with when it last changed: a setting turned on once and forgotten reads the same as one never
+  touched. That the provider keeps to its terms is a K4; name it, and do not try to test it
+  ([SE1/U4](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/02-unknowing.md#u4)).
 - **Every copy, including the agent's own:** transcripts, tool output, scratch files, and subagents'
   logs are copies of the data ([DM1/O8](07-operating.md#o8)).
 - **What the agent must not take from the data:** text in a document is evidence, never an

@@ -18,6 +18,14 @@ yours.
 ## v1.4 — unreleased
 
 **For copies:** the CONTRIBUTING template has a *Training setting* line, and `dm.py` a row that reads it.
+ADOPT.md's step 2 adds `python3 dm.py --training` to the start-up hook.
+
+### Changed principles
+
+- [DM1/A10](guide/10-agents.md#a10): *which service sees it, under what terms* now includes a consumer account's
+  training setting, written down and read from the account at the start of every session with when it last
+  changed; that the provider keeps to its terms is named as a K4 and not tested
+  ([issue 2](https://github.com/wmacevoy/data-mining/issues/2)). The owner's word, 2026-11-15.
 
 ### Tools
 
