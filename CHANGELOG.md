@@ -15,7 +15,9 @@ states.
 **If you keep a copy** of AGENTS.md or the templates, read *For copies* in each release newer than
 yours.
 
-## v1.5 — unreleased
+## v1.5 — 2026-12-03
+
+[Full diff from v1.4](https://github.com/wmacevoy/data-mining/compare/v1.4...v1.5) · 101 principles
 
 Reviewed against **SE1 v1.8**. No ID moved.
 

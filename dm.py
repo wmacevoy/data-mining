@@ -32,7 +32,7 @@ import sys
 from collections import namedtuple
 from pathlib import Path
 
-RELEASE = "v1.4"
+RELEASE = "v1.5"
 GUIDE_REPO = "wmacevoy/data-mining"
 SE_REPO = "wmacevoy/software-engineering"
 
