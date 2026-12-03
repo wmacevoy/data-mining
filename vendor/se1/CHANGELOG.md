@@ -15,7 +15,7 @@ factory ([SE1/U7](guide/02-unknowing.md#u7)), so every change is visible in thre
 
 `tools/check.py` keeps the three in step, and compares every principle with the last release tag:
 one whose text changed must have a marker for a later release, or — for wording only — be named
-under that release's *Also changed*. Work toward a release goes under `## v1.8 — unreleased`; give it
+under that release's *Also changed*. Work toward a release goes under `## v1.9 — unreleased`; give it
 a date when you tag it. Within SE1, a minor release may add principles, reword them, or extend what
 they ask; it never moves an ID ([principle index](README.md#principle-index)). A patch release
 (`v1.2.1`) changes no principle, no AGENTS.md, and no template: copies keep the minor's label, and
@@ -23,6 +23,45 @@ the checker holds a patch to that.
 
 **If you keep a copy** of AGENTS.md or the templates, read *For copies* in each release newer than
 yours.
+
+## v1.8 — 2026-12-03
+
+[Full diff from v1.7](https://github.com/wmacevoy/software-engineering/compare/v1.7...v1.8) ·
+106 principles, 2 new and 4 changed in meaning. Reviewed by OpenAI Codex before release, with no planted defects.
+
+**For copies:** re-copy AGENTS.md, QUICKREF.md, `se.py`, and the templates, which now link to v1.8, and vendor CHECKLISTS.md too. Label your check command
+**The full check:** if it is not labeled. Move the working set to `dev/docs/` when you like: `docs/` still passes, with a warning
+where the doctor sees a site built from it. Fill in *Training setting*; on a consumer Claude account `se` now asks Anthropic for
+the setting at each start, with your login token.
+
+### New
+
+- [SE1/D14](guide/05-design.md#d14) Choose the fundamental shape from the problem, and make it predict. From one field report, with no
+  trial.
+- [SE1/D15](guide/05-design.md#d15) Prefer Claim-Boundary Domains: a vocabulary, a boundary, and claims. A preference, not a law.
+  Thin evidence. Reviewed by OpenAI Codex before release ([the review](archive/reviews/REVIEW-v1.8-codex.md)): eight findings, all acted on.
+
+### Changed
+
+- [SE1/U9](guide/02-unknowing.md#u9) A recorded decision is a starting point, not a wall ([GAPS](GAPS.md#field-report-a-decision-held-as-a-wall-2026-11-28)).
+- [SE1/O8](guide/07-operating.md#o8) An agent may send what it reads to a provider; check the training setting ([GAPS](GAPS.md#decided-without-a-trial-the-training-setting-2026-12-03)).
+- [SE1/W10](guide/08-work.md#w10) The working set goes in `dev/docs/`, because `docs/` is often published (issue #15).
+- [SE1/W12](guide/08-work.md#w12) A reconstructed requirement cites code, and someone who did not write it checks it and interviews the
+  writer ([GAPS](GAPS.md#field-report-packard-power-rankings-2026-10-30)).
+
+### Also changed
+
+- `se --post` knows shpool, which keeps a shell across a dropped connection, by `SHPOOL_SESSION_NAME`; seen under it
+  on Linux (issue #16).
+- `se --post` marks each cause of FRAGILE with `!` and gives only that cause's remedy. Unfinished work in the repository now reads
+  TORN, beside the session's verdict, and no longer makes the session FRAGILE (issue #9).
+- `se --doctor` takes the check command only from a line labeled **The full check:**. A repository guide that passed on a guess now
+  reads *none yet* until it has that label (issue #11).
+- ADOPT.md takes two sessions and ends with [the adoption review](ADOPT.md#the-adoption-review) (issues #4 and #5). `se --doctor`
+  reports whether its verdict is recorded, and says that its rows check form and not truth.
+- `se --post` and `se --doctor` report the account's training setting, by an undocumented call; anything unexpected reads *unknown*
+  (issue #10).
+- The glossary has *Claim* and *Claim-Boundary Domain*, and READING.md has Evans.
 
 ## v1.7 — 2026-11-05
 
@@ -133,7 +172,7 @@ since its citations row may be failing on lines that are not its own.
 principle, AGENTS.md, or template changed; copies at v1.4 are current. No review by another family
 for this patch: it changes no guide text.
 
-**For copies:** nothing to re-copy but `se.py` itself, whenever you next do.
+**For copies:** re-copy `se.py`, and label your check command **The full check:** if it is not labeled.
 
 ### Also changed
 

@@ -6,7 +6,12 @@ state: every fixture is a fresh git repository in a temporary directory."""
 import datetime as dt
 import hashlib
 import importlib.util
+import contextlib
+import http.server
+import io
 import json
+import re
+import threading
 import os
 import subprocess
 import sys
@@ -421,6 +426,58 @@ class TestDoctorRed(Fixture):
         self.assertEqual(finding(f, "CI").state, se.FAIL)
         self.assertIn("node x.js", finding(f, "CI").text)
 
+    @staticmethod
+    def moved(**more):
+        """GOOD with its working set in dev/docs/ (issue #15)."""
+        files = {("dev/" + n if n.startswith("docs/") else n): text for n, text in GOOD.items()}
+        files.update(more)
+        return files
+
+    def test_the_working_set_in_dev_docs_is_found(self):
+        f = self.doctor(self.moved())
+        self.assertEqual(finding(f, "working set").state, se.PASS, finding(f, "working set").text)
+        self.assertNotEqual(finding(f, "queue").state, se.NONE)
+
+    def test_where_both_places_hold_requirements_the_newest_wins(self):
+        repo = make_repo(tempfile.mkdtemp(dir=self.tmp.name), self.moved(**{"docs/REQUIREMENTS_v1.md": "# old\n"}))
+        self.assertEqual(se.latest_requirements(repo)[0].parent.parent.name, "dev")
+
+    def test_a_working_set_a_site_is_built_from_warns(self):
+        site = lambda **files: se.check_working_set(make_repo(tempfile.mkdtemp(dir=self.tmp.name), files))  # a directory each
+        for marker in ("mkdocs.yml", "docs/conf.py", "docs/_config.yml"):
+            with self.subTest(marker=marker):
+                row = site(**{**GOOD, marker: "x\n"})
+                self.assertEqual(row.state, se.WARN, row.text)
+                self.assertIn(marker, row.text)
+                self.assertEqual(site(**self.moved(**{marker: "x\n"})).state, se.PASS)
+        row = site(**self.moved(**{"_config.yml": "title: x\n"}))  # Jekyll at the root publishes everything it does not exclude
+        self.assertEqual(row.state, se.WARN, row.text)
+        for out in ("exclude:\n  - tools/\n  - dev/\n", "exclude: [tools, 'dev/docs/']\n"):
+            with self.subTest(out=out):
+                self.assertEqual(site(**self.moved(**{"_config.yml": "title: x\n" + out})).state, se.PASS)
+        self.assertEqual(site(**self.moved(**{"_config.yml": "exclude:\n  - tools/\nkeep:\n  - dev/\n"})).state, se.WARN)
+
+    def test_a_check_that_is_none_yet_is_not_the_next_command(self):
+        # Codex, 2026-12-03: the reset command under the next heading was taken for the check.
+        fence = "\n\n## Reset\n\n```sh\ngit reset\n```\n"
+        for guide in ("**The full check:** none yet" + fence, "**The full check:**" + fence, "- **The full check:** none yet\n\n```sh\ngit reset\n```\n",
+                      "- **The full check:**\n- **Reset:**\n\n  ```sh\n  git reset\n  ```\n"):
+            with self.subTest(guide=guide):
+                self.assertIsNone(se.guide_command(guide))
+
+    def test_a_comment_excludes_nothing_from_a_site(self):
+        for text in ("exclude:\n  - tools/ # do not exclude dev/\n", "exclude: [tools] # dev/\n", "exclude:\n  # - dev/\n  - tools/\n"):
+            with self.subTest(text=text):
+                self.assertEqual(se.jekyll_excludes(text), {"tools"})
+        self.assertEqual(se.jekyll_excludes("exclude:\n  - tools/\n  # ours\n  - dev/   # not published\n"), {"tools", "dev"})
+
+    def test_a_line_about_tests_is_not_a_check_command(self):
+        # Issue #11: a release tag on a line that mentioned tests was taken for the check command.
+        guide = "# Contributing\n\nThe tests are measured against `mosh-1.4.0-pf.7`.\n"
+        row = finding(self.doctor(self.changed(**{"CONTRIBUTING.md": guide})), "repository guide")
+        self.assertEqual(row.state, se.NONE, row.text)
+        self.assertIn("The full check:", row.fix)
+
     def test_no_repository_guide(self):
         f = self.doctor(self.changed(**{"CONTRIBUTING.md": None, "CLAUDE.md": "@AGENTS.md\n"}))
         self.assertEqual(finding(f, "repository guide").state, se.NONE)
@@ -678,17 +735,19 @@ class TestPost(unittest.TestCase):
 
     def test_each_multiplexer_is_named(self):
         # Zellij sets ZELLIJ to the string "0": zellij-client/src/lib.rs, read 2026-11-03. Not run under one.
-        for env, name in (({"TMUX": "/tmp/t,1,0"}, "tmux"), ({"STY": "1.pts"}, "screen"), ({"ZELLIJ": "0"}, "Zellij")):
+        # shpool sets SHPOOL_SESSION_NAME in the shell it keeps: libshpool/src/lib.rs, read 2026-12-03, and seen set under it.
+        for env, name in (({"TMUX": "/tmp/t,1,0"}, "tmux"), ({"STY": "1.pts"}, "screen"), ({"ZELLIJ": "0"}, "Zellij"),
+                          ({"SHPOOL_SESSION_NAME": "main"}, "shpool")):
             with self.subTest(name=name):
                 lines, _ = self.post(env, power=("none", None, None))
                 said = "\n".join(lines)
                 self.assertIn(f"under a multiplexer ({name})", said)
                 self.assertNotIn("run under tmux or screen", said)
 
-    def test_no_multiplexer_names_the_three_it_looks_for(self):
+    def test_no_multiplexer_names_the_four_it_looks_for(self):
         lines, verdict = self.post({})
         self.assertEqual(verdict, "fragile")
-        self.assertIn("no tmux, screen, or Zellij", "\n".join(lines))
+        self.assertIn("no tmux, screen, Zellij, or shpool", "\n".join(lines))
 
     def test_a_multiplexer_is_not_said_to_save_the_session(self):
         # Codex, 2026-11-02: tmux keeps terminal processes; what the runner keeps was never looked at.
@@ -831,11 +890,218 @@ class TestPost(unittest.TestCase):
         self.assertTrue(lines[0].startswith("YOU WERE COMPACTED: 1 time"))
         self.assertIn("300000", lines[0])
 
-    def test_torn_state_is_named(self):
+    def test_torn_state_is_named_and_does_not_make_the_session_fragile(self):
+        # Issue #9: a session kept by tmux was called FRAGILE for uncommitted edits, and the owner went looking for a connection problem.
         Path(self.repo, "new.txt").write_text("x")
         lines, verdict = self.post({"TMUX": "1"})
-        self.assertEqual(verdict, "fragile")
-        self.assertTrue(any("torn state" in l for l in lines))
+        said = "\n".join(lines)
+        self.assertEqual(verdict, "robust")
+        self.assertIn("session: ROBUST · repository: TORN", said)
+        self.assertIn("  ! torn state already here", said)
+        self.assertIn("rules for the torn work", said)
+        self.assertNotIn("assume it will be cut", said)
+        self.assertNotIn("ordinary rules apply", said)
+
+    def test_only_the_causes_are_marked(self):
+        lines, _ = self.post({"TMUX": "1"}, power=("battery", 40, True))
+        marked = [l for l in lines if l.startswith("  ! ")]
+        self.assertEqual(len(marked), 1, lines)
+        self.assertIn("battery (40%)", marked[0])
+        self.assertNotIn("TORN", "\n".join(lines))
+
+    def test_each_remedy_comes_only_with_its_cause(self):
+        lessen = lambda lines: next((l for l in lines if l.startswith("to lessen it")), "")
+        claude = {"CLAUDECODE": "1"}
+        ssh = lessen(self.post({"SSH_TTY": "/dev/pts/1", **claude}, power=("none", None, None))[0])
+        self.assertIn("tmux", ssh)
+        self.assertNotIn("a remote host", ssh)  # already on one
+        self.assertNotIn("idleCompaction", ssh)
+        battery = lessen(self.post({"TMUX": "1", **claude}, power=("battery", 40, True))[0])
+        self.assertIn("plug in", battery)
+        self.assertIn("a remote host", battery)
+        self.assertNotIn("idleCompaction", battery)
+        disk = lessen(self.post({"TMUX": "1", **claude}, free=3.0)[0])
+        self.assertIn("free disk space", disk)
+        self.assertNotIn("a remote host", disk)
+        t = Path(self.tmp.name, "t.jsonl")
+        t.write_text(self.record(self.JUST_NOW))
+        compacted = lessen(self.post({"TMUX": "1", **claude}, hook={"source": "compact"}, transcript=t)[0])
+        self.assertIn("idleCompaction", compacted)
+        self.assertNotIn("a remote host", compacted)
+
+
+class TestAdoptionReview(unittest.TestCase):
+    """SE1/W12: the owner's verdict on the adoption review is recorded, or the doctor says it is not (issues #4 and #5)."""
+    def row(self, line):
+        with tempfile.TemporaryDirectory() as tmp:
+            files = dict(GOOD)
+            files["docs/FINDINGS.md"] += "\n" + line + "\n"
+            return se.check_adoption(make_repo(tmp, files))
+
+    def test_no_verdict_is_none_yet(self):
+        for line in ("", "Adoption review verdict: pass, by _owner_, _date_", "The adoption review went well, 2026-12-03"):
+            with self.subTest(line=line):
+                self.assertEqual(self.row(line).state, se.NONE)
+
+    def test_a_verdict_is_reported_with_its_date_and_what_is_not_checked(self):
+        row = self.row("- Adoption review verdict: pass, by A. Person, 2026-12-03")
+        self.assertEqual(row.state, se.PASS)
+        self.assertIn("2026-12-03", row.text)
+        self.assertIn("not checked", row.text)
+
+    def test_the_newest_verdict_counts(self):
+        row = self.row("- Adoption review verdict: fail, by A. Person, 2026-12-04\n- Adoption review verdict: pass, by A. Person, 2026-12-03")
+        self.assertEqual(row.state, se.WARN)
+
+    def test_on_one_day_the_last_line_counts(self):
+        row = self.row("- Adoption review verdict: fail, by A. Person, 2026-12-03\n- Adoption review verdict: pass, by A. Person, 2026-12-03")
+        self.assertEqual(row.state, se.PASS, row.text)
+
+    def test_the_example_in_adopt_is_read(self):
+        adopt = (Path(se.__file__).parent / "ADOPT.md").read_text(encoding="utf-8")
+        example = re.search(r"`(Adoption review verdict: [^`]*)`", adopt).group(1)
+        row = self.row("- " + example.replace("NAME", "Ada").replace("YYYY-MM-DD", "2026-12-03"))
+        self.assertEqual(row.state, se.PASS, example)
+        self.assertEqual(self.row("- " + example).state, se.NONE)  # not filled in
+
+    def test_the_doctor_says_what_it_does_not_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                se.main(["--doctor", "--offline", "--repo", str(make_repo(tmp, GOOD))])
+            self.assertIn("none checks that the working set is true", out.getvalue().strip().splitlines()[-1])
+
+
+class TestTrainingSetting(unittest.TestCase):
+    """SE1/O8: the training setting read from the account, and unknown is never off (issue #10; from DM1's dm.py)."""
+    TOKEN = "planted-token-not-a-secret"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.calls = []
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def row(self, answer=(200, {"grove_enabled": False, "grove_updated_at": "2026-11-01T15:12:47Z"}), kind="consumer", required=None, online=True):
+        if required:
+            (Path(self.tmp.name) / "CONTRIBUTING.md").write_text(f"- **Training setting:** {required}\n", encoding="utf8")
+        def fetch(token):
+            self.calls.append(token)
+            return answer
+        f = se.check_training(self.tmp.name, online=online, fetch=fetch,
+                              account=lambda: (kind, "plan max", self.TOKEN if kind == "consumer" else None))
+        self.assertNotIn(self.TOKEN, " ".join(f))
+        return f
+
+    def test_off_passes_with_its_since(self):
+        f = self.row(required="off")
+        self.assertEqual(f.state, se.PASS)
+        self.assertIn("off since 2026-11-01", f.text)
+
+    def test_on_warns_and_fails_only_when_the_repository_says_off(self):
+        on = (200, {"grove_enabled": True, "grove_updated_at": "2026-11-12T00:00:00Z"})
+        self.assertEqual(self.row(on).state, se.WARN)
+        self.assertEqual(self.row(on, required="_off, or any_").state, se.WARN)  # the template, not filled in
+        self.assertEqual(self.row(on, required="any").state, se.PASS)
+        self.assertEqual(self.row(on, required="off").state, se.FAIL)
+
+    def test_anything_odd_is_unknown_and_warns(self):
+        for answer in ((401, None), (404, None), (None, None), (200, {}), (200, {"grove_enabled": "false"}),
+                       (200, {"grove_enabled": 0}), (200, {"grove_enabled": None}), (200, ["x"]), (200, {"renamed": False})):
+            with self.subTest(answer=answer):
+                f = self.row(answer, required="off")
+                self.assertEqual(f.state, se.WARN)
+                self.assertIn("unknown", f.text)
+
+    def test_no_call_where_it_does_not_apply(self):
+        for kind in ("api-key", "commercial"):
+            self.assertEqual(self.row(kind=kind).state, se.NA)
+        self.assertIn("unknown", self.row(kind="none", required="off").text)
+        self.assertIn("unknown", self.row(kind="unknown").text)
+        self.assertEqual(self.row(online=False).state, se.NONE)
+        self.assertEqual(self.calls, [])
+
+    def test_the_account_is_read_from_the_login_file(self):
+        env = {"CLAUDE_CONFIG_DIR": self.tmp.name}
+        self.assertEqual(se.claude_account(env)[0], "none")
+        for plan, kind in (("max", "consumer"), ("pro", "consumer"), ("team", "commercial"), ("enterprise", "commercial"), ("new", "unknown"), (None, "unknown")):
+            with self.subTest(plan=plan):
+                (Path(self.tmp.name) / ".credentials.json").write_text(json.dumps(
+                    {"claudeAiOauth": {"accessToken": self.TOKEN, "subscriptionType": plan}}), encoding="utf8")
+                got = se.claude_account(env)
+                self.assertEqual(got[0], kind)
+                self.assertEqual(got[2], self.TOKEN if kind == "consumer" else None)
+        (Path(self.tmp.name) / ".credentials.json").write_text("[]", encoding="utf8")
+        self.assertEqual(se.claude_account(env)[0], "none")
+        self.assertEqual(se.claude_account(dict(env, ANTHROPIC_API_KEY="x"))[0], "api-key")
+
+    # From Codex's review of v1.8, 2026-12-03: each of these read a login or a reply it could not vouch for.
+    def test_another_credential_is_unknown(self):
+        (Path(self.tmp.name) / ".credentials.json").write_text(json.dumps(
+            {"claudeAiOauth": {"accessToken": self.TOKEN, "subscriptionType": "max"}}), encoding="utf8")
+        for var in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "ANTHROPIC_BASE_URL"):
+            with self.subTest(var=var):
+                got = se.claude_account({"CLAUDE_CONFIG_DIR": self.tmp.name, var: "1"})
+                self.assertEqual((got[0], got[2]), ("unknown", None))
+                self.assertIn(var, got[1])
+
+    def test_a_reply_that_says_both_is_unknown(self):
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"grove_enabled": true, "grove_enabled": false}')
+            def log_message(self, *a):
+                pass
+        server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            answer = se.fetch_settings(self.TOKEN, url=f"http://127.0.0.1:{server.server_port}/settings")
+        finally:
+            server.shutdown()
+            server.server_close()
+        row = self.row(answer, required="off")
+        self.assertEqual(row.state, se.WARN, row.text)
+        self.assertIn("unknown", row.text)
+
+    def test_the_self_test_offline_makes_no_call(self):
+        given = []
+        real, se.post = se.post, lambda repo, hook, training=None: (given.append(training), ([], "robust"))[1]
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                se.main(["--post", "--offline"])
+                se.main(["--post"])
+        finally:
+            se.post = real
+        self.assertIsNone(given[0])
+        self.assertIs(given[1], se.check_training)
+
+    def test_a_redirect_is_not_followed_with_the_token(self):
+        seen = []
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append(self.path)
+                self.send_response(302)
+                self.send_header("Location", "/elsewhere")
+                self.end_headers()
+            def log_message(self, *a):
+                pass
+        server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            status, body = se.fetch_settings(self.TOKEN, url=f"http://127.0.0.1:{server.server_port}/settings")
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertEqual((status, body, seen), (302, None, ["/settings"]))
+
+    def test_the_self_test_reports_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = make_repo(tmp, {"README.md": "# x\n"}, "chore: start")
+            lines, _ = se.post(repo, env={"TMUX": "1", "CLAUDECODE": "1"}, power=lambda: ("none", None, None), disk=lambda p: (100.0, 500.0),
+                               training=lambda r: se.Finding("training setting", "", se.WARN, "unknown: no answer", ""))
+            self.assertIn("  - training setting: unknown: no answer", lines)
 
 
 class TestHookAndSelf(unittest.TestCase):

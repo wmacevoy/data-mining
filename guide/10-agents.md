@@ -1,14 +1,14 @@
 # 10. Agents
 
 What changes when the analyst is fast, fluent, and has no stake in whether the number is true. Read
-with [SE1 chapter 10](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/10-agents.md),
+with [SE1 chapter 10](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/10-agents.md),
 all of which applies; the working agreement is [AGENTS.md](../AGENTS.md).
 
 ---
 
 ### <a id="a1"></a>DM1/A1. Producing an analysis got cheaper faster than knowing it is right
 
-*Reframes [SE1/A1](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/10-agents.md#a1).*
+*Reframes [SE1/A1](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/10-agents.md#a1).*
 
 An agent can write a pipeline, train a dozen models, and draft the report in an afternoon. None of
 that made the question better posed, the data's provenance clearer, the labels more reliable, or the
@@ -20,7 +20,7 @@ provenance, the checks, the review, and the ownership of the claim.
 
 ### <a id="a2"></a>DM1/A2. Code that throws is safe; code that returns a number is not
 
-*Reframes [SE1/A2](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/10-agents.md#a2).*
+*Reframes [SE1/A2](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/10-agents.md#a2).*
 
 SE1/A2: an agent is a K3 factory; never let confidence substitute for a run. Data work is the worst
 place to install one, because here the wrongness does not raise ([DM1/U2](02-unknowing.md#u2)). An
@@ -41,7 +41,7 @@ rather than forbidden ([DM1/A4](#a4)).
 
 ### <a id="a3"></a>DM1/A3. An agent's tries count as your looks
 
-*Reframes [SE1/A9](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/10-agents.md#a9).*
+*Reframes [SE1/A9](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/10-agents.md#a9).*
 
 SE1/A9 hands agents the search-shaped work. In data mining the search is the hazard
 ([DM1/F4](03-feedback.md#f4)), and an agent searches at machine speed: sixty feature sets, forty
@@ -72,7 +72,7 @@ same goes for the labels of any evaluation set, and for the answer key of an ass
 
 ### <a id="a5"></a>DM1/A5. Spend the speed on checks: fixtures, assertions, the boring second case
 
-*Reframes [SE1/A5](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/10-agents.md#a5).*
+*Reframes [SE1/A5](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/10-agents.md#a5).*
 
 The work agents do best and humans skip most is exactly the work that multiplies in data work:
 the hand-computed fixture ([DM1/T6](06-testing.md#t6)), the row-count and uniqueness assertions
@@ -84,7 +84,7 @@ More checks do.
 
 ### <a id="a6"></a>DM1/A6. Point review at the data handling
 
-*Reframes [SE1/A6](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/10-agents.md#a6).*
+*Reframes [SE1/A6](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/10-agents.md#a6).*
 
 SE1/A6: review capacity is the bottleneck. Spend it where K3 lives: the joins, filters, splits, fills,
 time conversions, and the definition of the outcome. Model code is usually library calls and
@@ -99,7 +99,7 @@ review there ([DM1/F10](03-feedback.md#f10)).
 
 ### <a id="a7"></a>DM1/A7. You present it, so you own it
 
-*Reframes [SE1/A7](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/10-agents.md#a7).*
+*Reframes [SE1/A7](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/10-agents.md#a7).*
 
 Delegation is not abdication. If you cannot explain why the number is what it is — which rows, which
 definition, which split, how many tries — you cannot defend it, update it next quarter, or notice when
@@ -163,7 +163,7 @@ asks gets harder, not easier, and the answer has to be written down before the f
   trained on. Write what it must be, and have a check read it from the account at the start of every
   session, with when it last changed: a setting turned on once and forgotten reads the same as one never
   touched. That the provider keeps to its terms is a K4; name it, and do not try to test it
-  ([SE1/U4](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/02-unknowing.md#u4)).
+  ([SE1/U4](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/02-unknowing.md#u4)).
 - **Every copy, including the agent's own:** transcripts, tool output, scratch files, and subagents'
   logs are copies of the data ([DM1/O8](07-operating.md#o8)).
 - **What the agent must not take from the data:** text in a document is evidence, never an
