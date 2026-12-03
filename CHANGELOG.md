@@ -30,7 +30,7 @@ A proposal by Claude Opus 5.5, 2026-12-03, for the author to accept or change.
 - [SE1/O8](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/07-operating.md#o8) now says to check the training setting. **Confirmed:** [DM1/A10](guide/10-agents.md#a10) says it already, and
   asks for more. [DM1/O8](guide/07-operating.md#o8) and [DM1/O9](guide/07-operating.md#o9) reframe other parts, unchanged.
 - [SE1/W10](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/08-work.md#w10) now puts the working set in `dev/docs/`. **Confirmed:** [DM1/W6](guide/08-work.md#w6) names no directory. This repository's
-  `docs/` is not moved here: that is the author's decision.
+  working set moved to `dev/docs/`, left out of the site (the author, 2026-12-03).
 - [SE1/U9](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/02-unknowing.md#u9), [SE1/W12](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/08-work.md#w12), [SE1/D14](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/05-design.md#d14), and [SE1/D15](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/05-design.md#d15) apply to data work as written. **Declined:** no new DM1 principle.
 
 ## v1.4 — 2026-11-15
@@ -124,7 +124,7 @@ Each SE1 principle that changed between v1.5 and v1.6, and what this guide did a
 Opus 5.5; Warren MacEvoy signed this review with the release (SE1/U9).
 
 - [SE1/A12](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/10-agents.md#a12), work toward finished, not toward more: declined as a new principle. It applies to data work
-  unchanged, so it stays off the map, and [REQ2/SHAPE-3](docs/REQUIREMENTS_v2.md) holds this guide to it.
+  unchanged, so it stays off the map, and [REQ2/SHAPE-3](https://github.com/wmacevoy/data-mining/blob/main/dev/docs/REQUIREMENTS_v2.md) holds this guide to it.
 - [SE1/D9](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/05-design.md#d9), a fundamental shape iterates toward finished, and unstated, assume it does: adopted into the QUESTION
   template, in the sentence SE1's template uses. [DM1/D9](guide/05-design.md#d9) points at SE1/D9 for this and is unchanged.
 - [SE1/D5](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/05-design.md#d5), time zones and what a day is: confirmed, and [DM1/D5](guide/05-design.md#d5)'s *Reframes* line now

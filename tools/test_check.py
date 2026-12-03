@@ -240,8 +240,8 @@ class TestVendoredSe1(Repo):
         self.red("vendored SE1   vendor/se1 is v1.0")
 
     def test_an_edited_copy_is_a_problem(self):
-        self.plant("docs/SE1-AGENTS.md", replace_once("# AGENTS.md", "# AGENTS.md, edited"))
-        self.red("vendored SE1   docs/SE1-AGENTS.md differs")
+        self.plant("dev/docs/SE1-AGENTS.md", replace_once("# AGENTS.md", "# AGENTS.md, edited"))
+        self.red("vendored SE1   dev/docs/SE1-AGENTS.md differs")
 
     def test_an_edited_se_py_is_a_problem(self):
         self.plant("se.py", replace_once("import ", "import  "))

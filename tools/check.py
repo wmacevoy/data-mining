@@ -137,7 +137,7 @@ if os.path.exists(os.path.join(se_root, "README.md")) and os.path.exists(os.path
     if not m or m.group(1) != SE_RELEASE:
         problem(f"vendored SE1   vendor/se1 is {m.group(1) if m else 'unlabeled'}, and SE_RELEASE is {SE_RELEASE}: copy it again at that tag")
     # The copies that run or load here are the vendored files, unedited.
-    for copy, source in (("se", "se"), ("se.ps1", "se.ps1"), ("se.py", "se.py"), ("docs/SE1-AGENTS.md", "AGENTS.md")):
+    for copy, source in (("se", "se"), ("se.ps1", "se.ps1"), ("se.py", "se.py"), ("dev/docs/SE1-AGENTS.md", "AGENTS.md")):
         a, b = os.path.join(root, copy), os.path.join(se_root, source)
         if not (os.path.exists(a) and os.path.exists(b) and read(a).replace("\r\n", "\n") == read(b).replace("\r\n", "\n")):
             problem(f"vendored SE1   {copy} differs from vendor/se1/{source}: copy it again, unedited")

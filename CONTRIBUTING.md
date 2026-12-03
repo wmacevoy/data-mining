@@ -24,7 +24,7 @@ the template this guide publishes for data projects; this file is about the guid
 ## Rules for this repository
 
 - The root `AGENTS.md` is this guide's published agreement. SE1's is the unedited copy at
-  `docs/SE1-AGENTS.md`, and `vendor/se1/`, `se`, `se.ps1`, and `se.py` are unedited copies too; change them only by
+  `dev/docs/SE1-AGENTS.md`, and `vendor/se1/`, `se`, `se.ps1`, and `se.py` are unedited copies too; change them only by
   re-copying from a release.
 - Bumping SE1 follows *Changing this guide* in the README: one constant, the links, CI, the copies here,
   and a CHANGELOG entry by ID. `HANDOFF-*` notes keep the links they were written with.
@@ -34,7 +34,7 @@ the template this guide publishes for data projects; this file is about the guid
 
 ## Where things are
 
-- **Working set:** `docs/`: `REQUIREMENTS_vN`, `DESIGN_vN`, `QUEUE`, `FINDINGS`.
+- **Working set:** `dev/docs/`: `REQUIREMENTS_vN`, `DESIGN_vN`, `QUEUE`, `FINDINGS`.
 - **How a data project adopts this guide:** `ADOPT.md`, whose vendoring commands should be re-run when they change.
 - **Agents:** `CLAUDE.md` imports both agreements; read this file before acting.
 
@@ -43,9 +43,9 @@ the template this guide publishes for data projects; this file is about the guid
 | AGENTS.md says                 | In this repository                                     |
 | ------------------------------ | ------------------------------------------------------ |
 | the repository guide           | `CONTRIBUTING.md`                                      |
-| the queue                      | `docs/QUEUE.md`                                        |
-| findings                       | `docs/FINDINGS.md`                                     |
+| the queue                      | `dev/docs/QUEUE.md`                                        |
+| findings                       | `dev/docs/FINDINGS.md`                                     |
 | the check command              | the full check above; success prints `0 problems`, `OK` |
 | the handoff check              | `se --post`, a `SessionStart` hook; not yet seen to fire on a compaction here |
-| `Non-goals`, `Scope decisions` | sections of `docs/REQUIREMENTS_v1.md`                  |
+| `Non-goals`, `Scope decisions` | sections of `dev/docs/REQUIREMENTS_v3.md`                  |
 | the question, the plan, the ledger, the holdout | none yet: a guide has no data of its own |
