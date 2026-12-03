@@ -20,12 +20,18 @@ yours.
 Reviewed against **SE1 v1.8**. No ID moved.
 
 **For copies:** re-copy `AGENTS.md`, which now extends SE1 v1.8, and SE1's `AGENTS.md`, `QUICKREF.md`, and `se.py`, as
-ADOPT.md says. SE1's `se.py` now reads the training setting too, so a repository with both sees two rows. They agree,
+ADOPT.md says, with `dm.py` and the templates. Move the working set to `dev/docs/` when you like; `docs/` is still read. A site
+may publish `docs/`, and a Jekyll site built from the root publishes `dev/` too unless it is excluded. SE1's `se.py` now reads the training setting too, so a repository with both sees two rows. They agree,
 except where *Training setting* says off and the setting is unknown or never chosen: `dm` fails, and `se` warns.
+
+### Tools
+
+- `dm --doctor` finds the question, plan, datasheets, model cards, and ledger in `dev/docs/` as well as `docs/`, so a project's working
+  set need not sit where a site is published. ADOPT.md and the template name `dev/docs/`.
 
 ### SE1 v1.7 to v1.8, reviewed
 
-A proposal by Claude Opus 5.5, 2026-12-03, for the author to accept or change.
+Reviewed 2026-12-03 by Claude Opus 5.5; accepted by the author the same day.
 
 - [SE1/O8](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/07-operating.md#o8) now says to check the training setting. **Confirmed:** [DM1/A10](guide/10-agents.md#a10) says it already, and
   asks for more. [DM1/O8](guide/07-operating.md#o8) and [DM1/O9](guide/07-operating.md#o9) reframe other parts, unchanged.

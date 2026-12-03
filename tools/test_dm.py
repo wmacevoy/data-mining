@@ -663,6 +663,34 @@ class TestCitations(Fixture):
         self.assertIn("stale", finding(f, "question citations").text)
 
 
+class TestDevDocs(Fixture):
+    """SE1/W10 at v1.8: the working set goes in dev/docs/, because docs/ is often published. Both places are read."""
+
+    def moved(self, prefix="", **more):
+        files = {prefix + ("dev/" + k if k.startswith("docs/") else k): v for k, v in GOOD.items()}
+        files.update(more)
+        return files
+
+    def test_every_document_is_found_in_dev_docs(self):
+        before = {f.name: f.state for f in self.doctor(GOOD)}
+        repo = make_repo(tempfile.mkdtemp(dir=self.tmp.name), self.moved(), ("data/raw/a.csv",))
+        rows = dm.dm_rows(repo)
+        for name in ("question", "plan", "ledger"):
+            self.assertEqual(finding(rows, name).state, before[name], finding(rows, name).text)
+        for f in rows:
+            if "datasheet" in f.name or "model card" in f.name:
+                self.assertEqual(f.state, before[f.name], f.text)
+
+    def test_the_newest_question_wins_and_dev_docs_wins_a_tie(self):
+        repo = make_repo(tempfile.mkdtemp(dir=self.tmp.name), self.moved(**{"docs/QUESTION_v1.md": "# old\n"}))
+        self.assertEqual(dm.latest_doc(repo, "QUESTION")[0].parent.parent.name, "dev")
+
+    def test_a_question_in_a_directorys_dev_docs_is_named(self):
+        repo = make_repo(tempfile.mkdtemp(dir=self.tmp.name), {"river/dev/docs/QUESTION_v1.md": GOOD["docs/QUESTION_v1.md"]})
+        text = finding(dm.dm_rows(repo), "question").text
+        self.assertIn("--repo river", text)
+
+
 class TestOneQuestionPerCheck(Fixture):
     """Course field report: one repository, several questions. One check per question's directory, and the agreements are looked for
     upward, as far as the repository's root and no further."""

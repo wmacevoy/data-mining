@@ -46,7 +46,7 @@ catches.
    ```
 
    An existing `AGENTS.md` or `CLAUDE.md` is not overwritten: keep SE1's copy under another name
-   (`docs/SE1-AGENTS.md`), and add the three imports to the `CLAUDE.md` you have. `QUICKREF.md` is SE1's guide at one line per principle, about 5,000 words in every agent's context, and
+   (`dev/docs/SE1-AGENTS.md`), and add the three imports to the `CLAUDE.md` you have. `QUICKREF.md` is SE1's guide at one line per principle, about 5,000 words in every agent's context, and
    vendoring SE1's whole guide as its ADOPT.md describes is your choice. Do not edit the copies.
    Each copy says which release it came from; read *For copies* in the CHANGELOG before moving to a
    newer one. Then start a fresh session, and ask it to
@@ -61,7 +61,7 @@ catches.
    `/privacy-settings` is the check.
 
    **Several questions in one repository:** the agreements and CI belong to the repository, and the rest to the
-   question. Vendor once at the root, give each question a directory with its own `CONTRIBUTING.md` and `docs/`, and
+   question. Vendor once at the root, give each question a directory with its own `CONTRIBUTING.md` and `dev/docs/`, and
    run `./dm --doctor --repo <directory>` for each; the agreements are found upward as far as the root.
    Start sessions at the root: the hook's `python3 se.py --post` cannot find `se.py` from a subdirectory,
    and a session started inside one has not been seen loading the agreements.

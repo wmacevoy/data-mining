@@ -170,16 +170,17 @@ def claude_imports(claude_md):
 
 
 def latest_doc(repo, stem):
-    """(path, version) of the highest docs/STEM_vN.md (or at the root), or (None, 0)."""
+    """(path, version) of the highest STEM_vN.md in dev/docs/, docs/, or the root, or (None, 0). dev/docs/ first:
+    docs/ is often published (SE1/W10)."""
     found = []
-    for d in (Path(repo) / "docs", Path(repo)):
+    for rank, d in enumerate((Path(repo) / "dev" / "docs", Path(repo) / "docs", Path(repo))):
         for p in d.glob(f"{stem}_v*.md"):
             m = re.search(r"_v(\d+)\.md$", p.name)
             if m:
-                found.append((int(m.group(1)), p))
+                found.append((int(m.group(1)), -rank, p))
     if not found:
         return None, 0
-    v, p = max(found)
+    v, _, p = max(found)
     return p, v
 
 
@@ -242,7 +243,7 @@ def find_copies(repo):
     """(dm_path, dm_label, se_path, se_label): the DM1 and SE1 working agreements, wherever they are and whatever
     they are called, told apart by which guide they link to (the guide's names: AGENTS.md for SE1's, AGENTS-DM.md)."""
     repo = Path(repo)
-    cands = [p for pat in ("AGENTS*.md", "docs/AGENTS*.md", ".claude/AGENTS*.md") for p in sorted(repo.glob(pat))]
+    cands = [p for pat in ("AGENTS*.md", "dev/docs/AGENTS*.md", "docs/AGENTS*.md", ".claude/AGENTS*.md") for p in sorted(repo.glob(pat))]
     cands += claude_imports(repo / "CLAUDE.md")
     dm, se, seen = (None, None), (None, None), set()
     for c in cands:
@@ -286,7 +287,7 @@ def check_agreements(repo):
     dm, dm_label, se, se_label = find_copies(repo)
     name, ids = "data working agreement", "DM1/A1, SE1/A11"
     if not dm:
-        return Finding(name, ids, FAIL, "no copy of the data-mining AGENTS.md: none at the root, in docs/, or imported by CLAUDE.md",
+        return Finding(name, ids, FAIL, "no copy of the data-mining AGENTS.md: none at the root, in dev/docs/ or docs/, or imported by CLAUDE.md",
                        f"copy it from the guide ({GUIDE_REPO}) as {DM_NAME} beside SE1's {SE_NAME}, and import both from CLAUDE.md")
     if not dm_label:
         return Finding(name, ids, FAIL, f"{rel(repo, dm)} carries no release label",
@@ -377,9 +378,10 @@ def check_question(repo):
     q, v = latest_doc(repo, "QUESTION")
     name = "question"
     if not q:
-        here = sorted({p.parent.parent.name for p in Path(repo).glob("*/docs/QUESTION_v*.md") if not p.parent.parent.name.startswith(".")})
+        here = sorted({p.relative_to(repo).parts[0] for pat in ("*/docs/QUESTION_v*.md", "*/dev/docs/QUESTION_v*.md") for p in Path(repo).glob(pat)
+                       if not p.relative_to(repo).parts[0].startswith(".")})
         also = f"; {', '.join(here)} has one: one check reads one question's directory, so run with --repo {here[0]}" if here else ""
-        return Finding(name, "DM1/R1, DM1/R2, DM1/W6", NONE, f"no docs/QUESTION_vN.md{also}",
+        return Finding(name, "DM1/R1, DM1/R2, DM1/W6", NONE, f"no QUESTION_vN.md in dev/docs/ or docs/{also}",
                        "treat the task's text as the question, marked (inferred); the decision and the kind of claim come first"), None, 0, {}
     text = read(q)
     ids = {m.group(1): int(m.group(2)) for m in ID_RE.finditer(text)}
@@ -422,9 +424,9 @@ def check_plan(repo, have_question, kind="predicted"):
     name = "plan"
     if not p:
         if have_question:
-            return Finding(name, "DM1/F6, DM1/R3", WARN, "no docs/PLAN_vN.md: the split, metric, baseline, and slices are being chosen as results arrive",
+            return Finding(name, "DM1/F6, DM1/R3", WARN, "no PLAN_vN.md in dev/docs/ or docs/: the split, metric, baseline, and slices are being chosen as results arrive",
                            "write it before the outcome is examined; departing from it later is normal, departing silently is the problem")
-        return Finding(name, "DM1/F6", NONE, "no docs/PLAN_vN.md", "")
+        return Finding(name, "DM1/F6", NONE, "no PLAN_vN.md in dev/docs/ or docs/", "")
     text = read(p)
     m = re.search(r"Outcome examined yet\??\s*:?\s*\**\s*([^·\n]*)", text, re.I)
     examined = m.group(1).strip(" _*") if m else "?"
@@ -524,7 +526,7 @@ def check_holdout(repo):
 
 def check_datasheets(repo):
     name, ids = "datasheets", "DM1/R5, DM1/R6, DM1/D13"
-    sheets = find_docs(repo, ("docs/datasheets/*.md", "docs/DATASHEET*.md", "**/DATASHEET*.md", "**/datasheet*.md"))
+    sheets = find_docs(repo, ("dev/docs/datasheets/*.md", "dev/docs/DATASHEET*.md", "docs/datasheets/*.md", "docs/DATASHEET*.md", "**/DATASHEET*.md", "**/datasheet*.md"))
     if not sheets:
         return Finding(name, ids, NONE, "no datasheet", "one per source, drafted as a proposal rather than guessed (AGENTS.md: Before you start)")
     bad, unsigned, cols = [], [], 0
@@ -638,7 +640,7 @@ def check_ledger(repo):
     if named and not ledgers:
         return Finding(name, ids, WARN, f"CONTRIBUTING.md names {named[0]} as the ledger, and it is not here", "a count that is not written down is a claim")
     if not ledgers:
-        files = find_docs(repo, ("docs/ledger.*", "docs/LEDGER*", "ledger.*", "LEDGER*", "**/ledger.jsonl", "**/ledger.csv"))
+        files = find_docs(repo, ("dev/docs/ledger.*", "dev/docs/LEDGER*", "docs/ledger.*", "docs/LEDGER*", "ledger.*", "LEDGER*", "**/ledger.jsonl", "**/ledger.csv"))
         if not files:
             return Finding(name, ids, NONE, "no ledger", "one line appended by the code each time anything is scored; the count is part of every result")
         machine = [f for f in files if f.suffix.lower() in (".jsonl", ".csv")]
@@ -660,7 +662,7 @@ def check_ledger(repo):
 
 def check_model_cards(repo, question_text):
     name, ids = "model card", "DM1/D10, DM1/R10, DM1/O9"
-    cards = find_docs(repo, ("docs/model_cards/*.md", "docs/MODEL_CARD*.md", "**/MODEL_CARD*.md", "**/model_card*.md"))
+    cards = find_docs(repo, ("dev/docs/model_cards/*.md", "dev/docs/MODEL_CARD*.md", "docs/model_cards/*.md", "docs/MODEL_CARD*.md", "**/MODEL_CARD*.md", "**/model_card*.md"))
     if not cards:
         return Finding(name, ids, NONE, "no model card", "before a model decides anything: what it was trained on, how well by slice, how it fails")
     groups = field(question_text or "", "Groups that matter")

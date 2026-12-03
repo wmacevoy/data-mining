@@ -24,7 +24,7 @@ Keep it short and true: a change that makes a line here untrue updates it in the
 - **The doctor:** `./dm --doctor` — SE1's rows and this guide's: both agreements loaded, the
   question's one-way doors, the holdout's reach, every column's knowable-at, raw read-only, the
   ledger's writer; *none yet* is a true answer. One check reads one question's directory: in a repository of several,
-  `./dm --doctor --repo <directory>`, with that directory's own `CONTRIBUTING.md` and `docs/`
+  `./dm --doctor --repo <directory>`, with that directory's own `CONTRIBUTING.md` and `dev/docs/`
   ([DM1/A2](https://github.com/wmacevoy/data-mining/blob/v1.4/guide/10-agents.md#a2))
 - **Golden output:** `_path_` — regenerate with `_command_` and review the diff
   ([DM1/T7](https://github.com/wmacevoy/data-mining/blob/v1.4/guide/06-testing.md#t7))
@@ -47,8 +47,8 @@ Keep it short and true: a change that makes a line here untrue updates it in the
 
 ## Where things are
 
-- **Working set:** `docs/`, or `<directory>/docs/` in a repository of several questions or one whose
-  `docs/` is a published site — `QUESTION_vN`, `PLAN_vN`, datasheets, model cards, the ledger, `QUEUE`,
+- **Working set:** `dev/docs/`, kept out of any published site, or `<directory>/dev/docs/` in a repository of several
+  questions — `QUESTION_vN`, `PLAN_vN`, datasheets, model cards, the ledger, `QUEUE`,
   `FINDINGS` ([DM1/W6](https://github.com/wmacevoy/data-mining/blob/v1.4/guide/08-work.md#w6))
 - **Agents:** read `AGENTS-DM.md` (copied from the [data mining guide](https://github.com/wmacevoy/data-mining/blob/v1.4/AGENTS.md))
   and the SE1 `AGENTS.md` it extends, both imported from `CLAUDE.md`, and this file, before acting.
