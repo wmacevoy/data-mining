@@ -2,7 +2,7 @@
 
 What must be observably
 true of this guide, and what it is not. Reconstructed from the repository on 2026-11-03 by Claude Opus 5.5
-([SE1/W12](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/08-work.md#w12)), and **confirmed by the client, all of it, on 2026-11-04**, after a review in session. A change in meaning is a new
+([SE1/W12](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/08-work.md#w12)), and **confirmed by the client, all of it, on 2026-11-04**, after a review in session. A change in meaning is a new
 version. This one changes SHAPE-1, adds an exception to the fundamental shape, and changes the decision on vendoring SE1, on the owner's word, 2026-11-05; everything else is carried over from
 [v2](REQUIREMENTS_v2.md) unchanged and keeps the version it was introduced in.
 

@@ -30,7 +30,7 @@ guide that [SE1/W10](guide/08-work.md#w10) asks for; the guide itself is in `gui
   It runs `tools/check.py`, `tools/since.py --check`, `se.py --self`, `tools/test_se.py`,
   `tools/test_check.py`, and `tools/test_probe_isolation.py`, with the interpreter `se` would choose.
 
-- **Success prints:** `N files, 106 principles, 0 problems` · `10 chapters, 0 marker(s) differ
+- **Success prints:** `N files, 108 principles, 0 problems` · `10 chapters, 0 marker(s) differ
   from git` · `se --self: AGENTS.md matches vX.Y` · `OK`, three times.
 - **Instruments, and how each was seen to fire** ([SE1/T3](guide/06-testing.md#t3)): `test_check.py`
   plants a breakage per rule of the checker (a copy mislabeled, a principle reworded with no marker,
@@ -55,6 +55,12 @@ guide that [SE1/W10](guide/08-work.md#w10) asks for; the guide itself is in `gui
   markers carry the release's date before the tag exists. `since --check` takes a dated, untagged top
   section as the release being made and says so, so push the commit on a branch, and tag it and push the
   tag with `main` only when all six CI jobs pass on it. Copies read *For copies* under the release in the CHANGELOG.
+  Before tagging, check the release commit against the projects that copy the guide, its neighboring domains
+  ([SE1/D15](guide/05-design.md#d15)), today [gosh](https://github.com/wmacevoy/gosh) and
+  [strong-domains](https://github.com/wmacevoy/strong-domains): in a clean clone of each, copy it in as ADOPT.md's upgrade does, then run
+  `se --doctor`, the only step of either's check that reads the guide (2026-12-06), and the load test (a fresh session quotes a new
+  line of AGENTS.md and of QUICKREF without opening a file). Expect one new failure in each, the Foundation's pin,
+  which only that project's owner moves; anything else is a finding to resolve before the tag.
 - **Sources.** A number or a quotation in the guide cites an entry in `archive/`, which records
   the URL, the date, the checksum, and whether the reviewer opened it
   ([SE1/D13](guide/05-design.md#d13)). Reviews of the guide are proposals and live in

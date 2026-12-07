@@ -2,7 +2,7 @@
 
 How to make a repository doing data work follow this guide, whether the work starts today or already has
 results. This file extends
-[SE1's ADOPT.md](https://github.com/wmacevoy/software-engineering/blob/v1.8/ADOPT.md), which governs
+[SE1's ADOPT.md](https://github.com/wmacevoy/software-engineering/blob/v1.9/ADOPT.md), which governs
 everything about the code: the repository guide, the queue, findings, definition of done, CI. It adds
 what is different about data, and one thing changes the order: **SE1 rebuilds requirements from the code,
 which is safe. Rebuilding a question from results is not**, because the results choose the question
@@ -51,7 +51,7 @@ catches.
    Each copy says which release it came from; read *For copies* in the CHANGELOG before moving to a
    newer one. Then start a fresh session, and ask it to
    quote a line of each file without opening them, and look for `se --post`'s report
-   ([SE1/A11](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/10-agents.md#a11)).
+   ([SE1/A11](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/10-agents.md#a11)).
 
    **The training setting.** If the data may reach a hosted model, fill in the CONTRIBUTING template's
    *Training setting* line, and add `python3 dm.py --training` beside `python3 se.py --post` in the
@@ -169,9 +169,9 @@ absence once.
 - [ ] The holdout was out of reach, or recorded as impossible, before the first agent session.
       ([DM1/A4](guide/10-agents.md#a4))
 - [ ] `AGENTS.md` and `AGENTS-DM.md` are unedited copies that name their release, and a fresh session quoted
-      a line of each. ([SE1/A11](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/10-agents.md#a11))
+      a line of each. ([SE1/A11](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/10-agents.md#a11))
 - [ ] `se --post` ran at the start of a real session, and `./dm --doctor` reports no failure, after the
-      data has been fetched. ([SE1/T2](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/06-testing.md#t2))
+      data has been fetched. ([SE1/T2](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/06-testing.md#t2))
 - [ ] The question names its kind of claim and a judge, and whatever was written after the outcome was seen says so.
       ([DM1/U11](guide/02-unknowing.md#u11))
 - [ ] The plan names the split, the baseline, and the slices. ([DM1/T1](guide/06-testing.md#t1))

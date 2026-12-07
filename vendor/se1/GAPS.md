@@ -738,6 +738,75 @@ adoption review asks instead.
 claims alone, all by one author with agents of one family (PR #18). This entry was written from that description and reran nothing.
 **Open:** whether a project that prefers domains scales further than one that does not.
 
+## Field report: parallel changes to one domain, 2026-12-06
+
+Issue #22. Claude Opus 5.5 gave two headless sessions (Claude Sonnet) two small tasks at once in gosh's copy domain: each
+added one decision, about ten lines, with its tests. It ran them in three layouts, in a throwaway copy at `2b6c9e4`, then
+merged each pair. **shared** is gosh as it is: one header for the decisions and one test file. **split** has one header
+and one test per decision, with the lists in `Makefile.am` kept by hand, one entry a line, in order. **split-derived** is
+split, but with those lists written from the files by a build step.
+
+| | shared | split | split-derived |
+| --- | --- | --- | --- |
+| tokens per session, A / B | 254k / 308k | 267k / 230k | 256k / 252k |
+| conflicts on merging the pair | 1, a README table row | 3, `Makefile.am`: the two names sorted next to each other | 0 |
+| compile after the change | 4.8 s | 0.9 s | 0.9 s |
+| test programs the change reaches | 4 of 8 | 1 of 19 | 1 of 19 |
+| reaches the edge, so the neighboring domains check runs (about 20 s more) | yes | no | no |
+
+All six changes passed copy's check, and so did split-derived's merge. **What each rule bought:** splitting by decision
+cut what a change reaches, because the edge includes the shared header and so every new decision was a new version of
+what the edge reads. Deriving the lists removed the conflicts. Lists kept sorted by hand did not, because two new names can
+land in the same gap.
+
+**Changed, the author's decision, 2026-12-06:** [SE1/D15](guide/05-design.md#d15) makes the unit of version the unit of
+use. The author: "it's reason a library would bump at least a minor version." **Rests on:** one sample per cell, tasks of
+about ten lines, and layouts the agent made itself. That refactor left a stale comment in a file of the edge, which both
+split sessions fixed. It was measured again without that comment, and its conflict is not counted. The sessions kept no
+transcripts, so what each read is not known. **Corrected the same day:** the sessions ran in a directory Claude Code did not
+trust, so none loaded the project's guidance (AGENTS.md and QUICKREF, about 15k tokens). An earlier line here said roughly
+26k of each session was that guidance; it was the runner's own context. Every layout ran the same way, so the comparison
+stands, but it was a comparison of sessions working without the guide. **Open:** tokens showed no difference at this size,
+so the fear of large reasoning is untested. How often a change misses the edge is
+unknown: in gosh's history only three commits changed copy's decisions. The derived lists are a new build step, which in
+gosh is the owner's decision.
+
+## Decided without a trial: gravity put back, 2026-12-06
+
+The author, after the copy domain's numbers: "i think the general principle is notice when you are putting gravity back in:
+long iterations, expensive tests, serialized development." [SE1/F4](guide/03-feedback.md#f4) said that software has no
+gravity, and that the one gravity a project makes for itself is [SE1/W14](guide/08-work.md#w14)'s order of decisions. That
+is now the gravity chosen on purpose, and [SE1/F7](guide/03-feedback.md#f7) names the kind that comes back unasked.
+
+**Rests on:** one field example, the report below: a whole check that rebuilt from nothing every time, and a ring that gave
+the same verdict in a sixth of the time. **Open:** whether the method really drifts as weight grows. Nothing has counted
+it. Git and a check's timings could: the size of diffs against how long the check takes, over a project's life.
+
+## Field report: the copy domain of gosh, 2026-12-06
+
+Issues #22 and #24. Claude Opus 5.5 timed gosh's checks on its copy domain, in a throwaway clone at `2b6c9e4`, on Debian 12
+with 2 cores, one run per cell ([the numbers](https://github.com/wmacevoy/software-engineering/issues/24#issuecomment-7449744836)).
+It tried three changes: one that kept the behavior, a planted bug in the logic, and a planted bug in the wiring at the edge.
+
+| Change | The domain's own check | The neighboring domains check | The whole check |
+| --- | --- | --- | --- |
+| none, warm | 2.5 s | 23–28 s | 193 s |
+| kept the behavior | 16 s, pass | 29 s, pass | 215 s, pass |
+| bug in the logic | 7 s, **fail** | not run | 69 s, fail |
+| bug in the wiring | 7 s, **pass** | 29 s, **fail** | 189 s, fail |
+
+The wiring bug made a resumed copy send the saved part again. The file at the end was right, so the domain's own fact about
+resuming passed. Only a test from outside, one that watched the part's size, caught it. The fix was a test inside the
+domain that counts the bytes sent. It failed on the same bug and passed without it. gosh's whole check already skipped
+tests by what they depend on, and one test that copies files was listed as depending only on two other domains. A change
+inside copy did not run it again ([gosh#7](https://github.com/wmacevoy/gosh/issues/7)).
+
+**Changed, the author's decision, 2026-12-06:** [SE1/D15](guide/05-design.md#d15) checks a change in three rings, names the
+neighboring domains check, says that a failure found in an outer ring is a test missing from an inner one, and skips a test
+only on what it reads. **Rests on:** one domain, one machine, one sample per cell, and a check run as a prototype script, not
+a mode of gosh's. The rings hold only for a domain that touches nothing shared outside its boundary. Issue #24's pilot found a library that changed a process-wide signal's handling and left it changed, which crosses no declared boundary, so D15 says that what a domain touches is part of its boundary. **Open:** whether the ratio holds in other domains and projects. Nothing here measures coordination
+(issue #23), or the merge conflicts that issue #22 says the same boundaries retire.
+
 ## Field report: Packard Power Rankings, 2026-10-30
 
 Issue #4: an agent adopted v1.3.2 on a site in production, with every step done and the doctor nearly green. Three fresh
@@ -769,3 +838,15 @@ decisions too rigidly, human or not (after recording, it's often impossible to t
 
 **Closed, for v1.8:** [SE1/U9](guide/02-unknowing.md#u9), and a line in AGENTS.md at the release commit. **Open:** one event and
 one author; no trial has tested whether the words change what an agent says.
+
+## Decided without a trial: toy problems, 2026-12-04
+
+The author: "for any large problem there should be a toy problem to experiment on. I think this belongs in dev/toy, one
+per domain, as a development pattern." [SE1/F6](guide/03-feedback.md#f6) says *at most* one per *hard* domain, since a
+simple domain is its own toy and every toy is carried. Asked what makes a domain hard, the author, the same day: "if
+iterating on a domain takes more time to test than change". So F6 measures it: checking a change takes longer than
+making it.
+
+**Rests on:** one tool that proves C++ classes and the public toy kept beside it, by one author with agents of one family.
+**Open:** whether a team keeps a toy honest, pinned and marked, past the first month; and whether a toy found useful was
+one the rules would have allowed.

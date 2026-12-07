@@ -24,6 +24,38 @@ the checker holds a patch to that.
 **If you keep a copy** of AGENTS.md or the templates, read *For copies* in each release newer than
 yours.
 
+## v1.9 — 2026-12-06
+
+[Full diff from v1.8](https://github.com/wmacevoy/software-engineering/compare/v1.8...v1.9) ·
+108 principles, 2 new and 2 changed in meaning. Checked before release against gosh and strong-domains, which copy the guide:
+`se --doctor` there fails only on each one's Foundation pin, and a fresh session in each quotes the new lines.
+
+**For copies:** re-copy AGENTS.md, QUICKREF.md, `se.py`, and the templates, which now link to v1.9, and move the Foundation
+to SE1.9 in a new requirements version; `se --doctor` fails until you do.
+
+### New
+
+- [SE1/F6](guide/03-feedback.md#f6) Give a hard problem a toy to experiment on, where hard means checking a change takes longer than making it: small, kept, pinned to the real tools, saying what it
+  leaves out, in `dev/toy/<domain>/`. The author's decision, 2026-12-04, with no trial ([GAPS](GAPS.md#decided-without-a-trial-toy-problems-2026-12-04)).
+- [SE1/F7](guide/03-feedback.md#f7) Notice when you put gravity back in: expensive tests, long iterations, and serialized development
+  make software behave like a bridge, and the method drifts toward a bridge's. The author's decision, 2026-12-06, with one field
+  example and no trial ([GAPS](GAPS.md#decided-without-a-trial-gravity-put-back-2026-12-06)).
+
+### Changed
+
+- [SE1/F4](guide/03-feedback.md#f4) W14's order of decisions is no longer the only gravity a project makes for itself: slow checks, long
+  iterations, and serialized work come back unasked ([SE1/F7](guide/03-feedback.md#f7)).
+- [SE1/D15](guide/05-design.md#d15) Check a change in three rings: the domain's own check, the neighboring domains check, and the
+  whole check before a release. A failure an outer ring finds first is a test missing from the inner one, and a test is skipped
+  only on what it reads, and the unit of version is the unit of use. The author's decision, 2026-12-06, on one measured domain
+  ([GAPS](GAPS.md#field-report-the-copy-domain-of-gosh-2026-12-06), [and a parallel trial](GAPS.md#field-report-parallel-changes-to-one-domain-2026-12-06); issues #22 and #24).
+
+### Also changed
+
+- AGENTS.md's note to the owner and ADOPT.md's load test add that a session started in a directory the runner does not trust
+  loads no CLAUDE.md, and says nothing: two trials ran without their guidance before a quote test caught it
+  ([GAPS](GAPS.md#field-report-parallel-changes-to-one-domain-2026-12-06), issue #23).
+
 ## v1.8 — 2026-12-03
 
 [Full diff from v1.7](https://github.com/wmacevoy/software-engineering/compare/v1.7...v1.8) ·
