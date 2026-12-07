@@ -278,6 +278,8 @@ software applies to it.
 - [SE1/F2](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/03-feedback.md#f2) → [DM1/F2](guide/03-feedback.md#f2)
 - [SE1/F3](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/03-feedback.md#f3) → [DM1/F3](guide/03-feedback.md#f3)
 - [SE1/F5](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/03-feedback.md#f5) → [DM1/F9](guide/03-feedback.md#f9)
+- [SE1/F6](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/03-feedback.md#f6) → [DM1/T13](guide/06-testing.md#t13)
+- [SE1/F7](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/03-feedback.md#f7) → [DM1/T13](guide/06-testing.md#t13)
 - [SE1/R1](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/04-requirements.md#r1) → [DM1/R1](guide/04-requirements.md#r1)
 - [SE1/R2](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/04-requirements.md#r2) → [DM1/R3](guide/04-requirements.md#r3)
 - [SE1/R4](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/04-requirements.md#r4) → [DM1/R4](guide/04-requirements.md#r4)
@@ -387,7 +389,7 @@ asks of any rule.
 - **Who, and when.** One author, teaching from it, with Claude models drafting: the course document
   in August 2026 (Claude Opus 5), the refactor into this guide on 2026-10-27 (a Claude model; which
   one was not recorded), the review against SE1 v1.3 on 2026-10-28 (Claude Fable 5.1), the review against SE1 v1.4 on
-  2026-11-03 (Claude Opus 5.5), the review against SE1 v1.5 on 2026-11-04, and the reviews against SE1 v1.6 and v1.7 on 2026-11-05, and the review against SE1 v1.8 on 2026-12-03 (all the same model). Every
+  2026-11-03 (Claude Opus 5.5), the review against SE1 v1.5 on 2026-11-04, and the reviews against SE1 v1.6 and v1.7 on 2026-11-05, the review against SE1 v1.8 on 2026-12-03, and the review against SE1 v1.9 on 2026-12-07 (all the same model). Every
   commit since the repository was initialized that day carries the agent's trailer, and AGENTS.md
   says so in its header.
 - **What it rests on.** A course document, the author's teaching, SE1's trials and field reports by
@@ -397,7 +399,7 @@ asks of any rule.
   didn't reach it (a review since incorporated and removed, and redacted for confidentiality: [GAPS.md](GAPS.md)). Five principles came out of it, and rest on that one
   project. The second is the course's migration, still under way, with one of its five projects done. [A trial of 2026-11-05](https://github.com/wmacevoy/data-mining-self-improvement/blob/5032133b6e/trials/2026-11-05-quickref/RESULTS.md) ran Claude agents through one synthetic task with parts of this guide loaded, and trained models on it. Nothing has tested a principle on a real project's trained model, spent holdout, or production, and no person and no
   other model family has reviewed them. The reframings were written against one SE1 commit and re-read
-  against v1.3, v1.4, v1.5, and v1.6 only where SE1 changed; v1.7 changed no principle's meaning; against v1.8, the principles that reframe SE1/O8 and SE1/W10, and SE1's D14, D15, U9, and W12; the rest were not re-read.
+  against v1.3, v1.4, v1.5, and v1.6 only where SE1 changed; v1.7 changed no principle's meaning; against v1.8, the principles that reframe SE1/O8 and SE1/W10, and SE1's D14, D15, U9, and W12; against v1.9, the principles touching SE1's F4, F6, F7, and D15; the rest were not re-read.
 - **What has been seen to fail.** `tools/check.py`, on a breakage planted per rule
   (`tools/test_check.py`), including SE1 pinned wrongly, a copy of SE1 with no tag to read, and an AGENTS.md
   citing an ID its release does not define. A check never seen red proves nothing
@@ -415,7 +417,7 @@ asks of any rule.
   by the section below is a bug here. An agent of another family for which the working agreement
   makes the work worse.
 - **How to check it yourself.** `python3 -I tools/check.py`, which reads SE1 from `vendor/se1`; the SE1
-  map above, read against SE1's text at v1.8; and [CHANGELOG.md](CHANGELOG.md), which says by ID
+  map above, read against SE1's text at v1.9; and [CHANGELOG.md](CHANGELOG.md), which says by ID
   what was reframed, declined, confirmed, and not reviewed.
 
 ## Where this came from

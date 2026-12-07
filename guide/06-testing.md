@@ -217,7 +217,7 @@ has become a training set.
 
 ### <a id="t13"></a>DM1/T13. A run is an experiment: say what would count against the claim, start small, and record in proportion to the cost of running it again
 
-*New.*
+*Reframes [SE1/F6](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/03-feedback.md#f6) and [SE1/F7](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/03-feedback.md#f7).*
 
 One run of the work is one data point for one question, which makes it a test of a claim, and a test
 that cannot fail proves nothing ([DM1/T3](#t3)). A run is anything whose result someone looked at or used; a
@@ -229,7 +229,12 @@ something missing.
 **Start small.** One lot, one case, one configuration, a thin slice before a thick one
 ([DM1/W3](08-work.md#w3)), so that a large run is committed to only after a small one has had the chance to say
 no. A small test can clear the next size, and cannot stand in for it: a sample hides what the full table does
-([DM1/O10](07-operating.md#o10)), and a fixture has to fail the way real data fails ([DM1/T6](#t6)).
+([DM1/O10](07-operating.md#o10)), and a fixture has to fail the way real data fails ([DM1/T6](#t6)). So a small set
+is built, not drawn: a random sample keeps the common rows and drops the rare class, the key that repeats, and
+the odd season, which are what break a pipeline; keep the cases that matter in it, and write down what it leaves
+out. And the weight of a full run comes back unasked, because the data grows: a check that took two minutes takes
+two hours next season, and the full run quietly becomes the only one anyone trusts. Notice when it does, ask which
+decision needs full size (the timed run, a holdout look, a release), and move the rest back to the small set.
 
 **Record in proportion to the cost of running it again.** Cost is more than compute:
 

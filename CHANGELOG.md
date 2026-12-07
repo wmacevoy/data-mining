@@ -15,6 +15,29 @@ states.
 **If you keep a copy** of AGENTS.md or the templates, read *For copies* in each release newer than
 yours.
 
+## v1.6 — unreleased
+
+Reviewed against **SE1 v1.9**. No ID moved.
+
+**For copies:** re-copy `AGENTS.md`, which now extends SE1 v1.9, and SE1's `AGENTS.md`, `QUICKREF.md`, and `se.py`, as
+ADOPT.md says. SE1's QUICKREF grows by two lines and D15's line by four sentences.
+
+### SE1 v1.8 to v1.9, reviewed
+
+Reviewed 2026-12-07 by Claude Opus 5.5; the T13 wording is the author's decision of the same day (issue #3).
+
+- [SE1/F6](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/03-feedback.md#f6), a toy beside a hard domain, and [SE1/F7](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/03-feedback.md#f7), gravity put
+  back in: **reframed** by [DM1/T13](guide/06-testing.md#t13), whose basis moves from *New* to *Reframes*, so the count is
+  22 new and 79 SE1 principles reframed. Starting small was already T13's, O2's, and O10's, so neither is a new principle. T13
+  adds what data work sharpens: a small set is built, not drawn, because a random sample drops the rare rows that break a
+  pipeline; and the full run's weight returns as the data grows, so notice it and keep full size for the decisions that need it.
+- [SE1/F4](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/03-feedback.md#f4) now points at F7. **Declined:** no DM1 principle reframes F4, and T13 carries F7.
+- [SE1/D15](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/05-design.md#d15), three rings of checking, skipping only on what a step reads, and versioning in the
+  pieces users use: **declined** as a reframing, as in v1.5; it applies to pipelines as written. Its skip rule is
+  [DM1/D2](guide/05-design.md#d2)'s cache that records when and from where.
+- SE1's AGENTS.md and ADOPT.md add that a session in a directory the runner does not trust loads no CLAUDE.md, and says
+  nothing. **Confirmed:** this guide's agreement already asks for the quote test that catches it, and imports nothing new.
+
 ## v1.5 — 2026-12-03
 
 [Full diff from v1.4](https://github.com/wmacevoy/data-mining/compare/v1.4...v1.5) · 101 principles

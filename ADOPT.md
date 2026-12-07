@@ -34,9 +34,9 @@ catches.
 
    ```sh
    SE=../software-engineering; DM=../data-mining
-   for f in se se.ps1 se.py; do git -C "$SE" show v1.8:"$f" > "$f"; done
-   git -C "$SE" show v1.8:AGENTS.md > AGENTS.md
-   git -C "$SE" show v1.8:QUICKREF.md > QUICKREF.md
+   for f in se se.ps1 se.py; do git -C "$SE" show v1.9:"$f" > "$f"; done
+   git -C "$SE" show v1.9:AGENTS.md > AGENTS.md
+   git -C "$SE" show v1.9:QUICKREF.md > QUICKREF.md
    for f in dm dm.ps1 dm.py; do git -C "$DM" show v1.5:"$f" > "$f"; done
    git -C "$DM" show v1.5:AGENTS.md > AGENTS-DM.md
    chmod +x se dm

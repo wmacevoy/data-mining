@@ -24,8 +24,12 @@ dm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(dm)
 
 DM_AGENTS = (GUIDE / "AGENTS.md").read_text(encoding="utf8")
+# The SE1 release this guide's AGENTS.md extends, read from it, so a move to a new SE1 release breaks no fixture.
+SE_PIN = dm.EXTENDS_RE.search(DM_AGENTS).group(1)
+_major, _minor = SE_PIN[1:].split(".")[:2]
+SE_NEWER, SE_OLDER = f"v{_major}.{int(_minor) + 1}", f"v{_major}.{int(_minor) - 1}"
 SE_AGENTS = ("# AGENTS.md\n\nA working agreement. The IDs are defined in the guide at "
-             "https://github.com/wmacevoy/software-engineering/tree/v1.8; This copy is from **v1.8**.\n")
+             f"https://github.com/wmacevoy/software-engineering/tree/{SE_PIN}; This copy is from **{SE_PIN}**.\n")
 
 GOOD = {
     "AGENTS.md": SE_AGENTS,
@@ -185,20 +189,20 @@ class TestAgreements(Fixture):
         # REQ1/AGR-1: this guide's agreement extends SE1's at a named release.
         f = self.doctor()
         self.assertEqual(finding(f, "extends").state, dm.PASS)
-        self.assertIn("extends SE1 v1.8", finding(f, "extends").text)
+        self.assertIn(f"extends SE1 {SE_PIN}", finding(f, "extends").text)
 
     def test_extends_an_older_se1_than_the_copy_here(self):
-        f = self.doctor(self.changed(**{"AGENTS.md": SE_AGENTS.replace("v1.8", "v1.9")}))
+        f = self.doctor(self.changed(**{"AGENTS.md": SE_AGENTS.replace(SE_PIN, SE_NEWER)}))
         self.assertEqual(finding(f, "extends").state, dm.WARN)
         self.assertIn("not reviewed", finding(f, "extends").text)
 
     def test_extends_a_newer_se1_than_the_copy_here(self):
-        f = self.doctor(self.changed(**{"AGENTS.md": SE_AGENTS.replace("v1.8", "v1.7")}))
+        f = self.doctor(self.changed(**{"AGENTS.md": SE_AGENTS.replace(SE_PIN, SE_OLDER)}))
         self.assertEqual(finding(f, "extends").state, dm.FAIL)
         self.assertIn("older", finding(f, "extends").text)
 
     def test_extends_needs_a_labeled_se1_copy(self):
-        f = self.doctor(self.changed(**{"AGENTS.md": SE_AGENTS.replace("This copy is from **v1.8**", "no label")}))
+        f = self.doctor(self.changed(**{"AGENTS.md": SE_AGENTS.replace(f"This copy is from **{SE_PIN}**", "no label")}))
         self.assertEqual(finding(f, "extends").state, dm.WARN)
 
     def test_agreement_row_says_configured_not_observed(self):
